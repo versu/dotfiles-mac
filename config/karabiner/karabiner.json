@@ -4,6 +4,76 @@
             "complex_modifications": {
                 "rules": [
                     {
+                        "_comment": "Windows App では Windows 側の ctrl として使うため、caps_lock を ctrl に変換する。アプリ別に切り替えるため simple_modifications ではなくここで変換する。",
+                        "description": "(windows app) caps_lock => left_control",
+                        "manipulators": [
+                            {
+                                "conditions": [
+                                    {
+                                        "identifiers": [
+                                            { "product_id": 24801, "vendor_id": 6127 },
+                                            { "product_id": 24814, "vendor_id": 6127 }
+                                        ],
+                                        "type": "device_if"
+                                    },
+                                    {
+                                        "bundle_identifiers": ["^com\\.microsoft\\.rdc\\.macos$"],
+                                        "type": "frontmost_application_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "caps_lock",
+                                    "modifiers": { "optional": ["any"] }
+                                },
+                                "to": [{ "key_code": "left_control" }],
+                                "type": "basic"
+                            }
+                        ]
+                    },
+                    {
+                        "_comment": "ctrl + space は macOS の入力ソース切替に横取りされるため、Windows App では Windows の 半角/全角 キーを送って Windows 側の IME を切り替える。",
+                        "description": "(windows app) ctrl + space => 半角/全角",
+                        "manipulators": [
+                            {
+                                "conditions": [
+                                    {
+                                        "bundle_identifiers": ["^com\\.microsoft\\.rdc\\.macos$"],
+                                        "type": "frontmost_application_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "spacebar",
+                                    "modifiers": { "mandatory": ["control"] }
+                                },
+                                "to": [{ "key_code": "grave_accent_and_tilde" }],
+                                "type": "basic"
+                            }
+                        ]
+                    },
+                    {
+                        "_comment": "Windows App 以外では caps_lock を command として使う。",
+                        "description": "(basic) caps_lock => left_command",
+                        "manipulators": [
+                            {
+                                "conditions": [
+                                    {
+                                        "identifiers": [
+                                            { "product_id": 24801, "vendor_id": 6127 },
+                                            { "product_id": 24814, "vendor_id": 6127 }
+                                        ],
+                                        "type": "device_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "caps_lock",
+                                    "modifiers": { "optional": ["any"] }
+                                },
+                                "to": [{ "key_code": "left_command" }],
+                                "type": "basic"
+                            }
+                        ]
+                    },
+                    {
                         "_comment": "タブ切替",
                         "description": "(obsidian) cmd + (shift) + tab => control + (shift) + tab",
                         "manipulators": [
@@ -398,6 +468,26 @@
                                 "type": "basic"
                             }
                         ]
+                    },
+                    {
+                        "_comment": "Raycast の起動キー（Raycast 側で f19 を設定済み）。Windows App では alt + space を Windows 側のランチャーに渡すため変換しない。",
+                        "description": "(basic) alt(option) + space => f19（Windows App 以外）",
+                        "manipulators": [
+                            {
+                                "conditions": [
+                                    {
+                                        "bundle_identifiers": ["^com\\.microsoft\\.rdc\\.macos$"],
+                                        "type": "frontmost_application_unless"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "spacebar",
+                                    "modifiers": { "mandatory": ["option"] }
+                                },
+                                "to": [{ "key_code": "f19" }],
+                                "type": "basic"
+                            }
+                        ]
                     }
                 ]
             },
@@ -429,10 +519,6 @@
                     "ignore": false,
                     "simple_modifications": [
                         {
-                            "from": { "key_code": "caps_lock" },
-                            "to": [{ "key_code": "left_command" }]
-                        },
-                        {
                             "from": { "key_code": "japanese_pc_nfer" },
                             "to": [{ "key_code": "japanese_eisuu" }]
                         },
@@ -453,10 +539,6 @@
                         "vendor_id": 6127
                     },
                     "simple_modifications": [
-                        {
-                            "from": { "key_code": "caps_lock" },
-                            "to": [{ "key_code": "left_command" }]
-                        },
                         {
                             "from": { "key_code": "japanese_pc_nfer" },
                             "to": [{ "key_code": "right_option" }]
