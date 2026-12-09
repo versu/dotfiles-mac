@@ -135,6 +135,29 @@
                         ]
                     },
                     {
+                        "_comment": "Typeless の音声入力など、Mac の fn キーを使うため。このキーボードの fn キーはキーボード内部で処理され Mac に信号を送らないので、Mac キーボードの fn に近い右 ctrl を fn に変換する。simple_modifications には _comment を書けないため、ここで変換する。",
+                        "description": "(trackpoint keyboard) right_control => fn",
+                        "manipulators": [
+                            {
+                                "conditions": [
+                                    {
+                                        "identifiers": [
+                                            { "product_id": 24801, "vendor_id": 6127 },
+                                            { "product_id": 24814, "vendor_id": 6127 }
+                                        ],
+                                        "type": "device_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "right_control",
+                                    "modifiers": { "optional": ["any"] }
+                                },
+                                "to": [{ "key_code": "fn" }],
+                                "type": "basic"
+                            }
+                        ]
+                    },
+                    {
                         "_comment": "Windows App 以外では caps_lock を command として使う。",
                         "description": "(basic) caps_lock => left_command",
                         "manipulators": [
