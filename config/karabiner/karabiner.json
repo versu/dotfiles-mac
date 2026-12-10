@@ -51,6 +51,51 @@
                         ]
                     },
                     {
+                        "_comment": "Windows App は Mac の print_screen を Windows の PrtSc として送れない（文字化けした文字が入力される）。そのため Windows 側のスクリーンショットアプリ（ScreenPresso）に設定したホットキー ctrl + shift + F12 に変換する。PrtSc キーのない Mac のキーボードでは かな キーを PrtSc の代わりに使う。ThinkPad キーボードの 変換 キーは かな に変換済みのため、ThinkPad キーボードでは かな を対象にしない。",
+                        "description": "(windows app) printscreen / かな（ThinkPad キーボード以外） => ctrl + shift + F12",
+                        "manipulators": [
+                            {
+                                "conditions": [
+                                    {
+                                        "bundle_identifiers": ["^com\\.microsoft\\.rdc\\.macos$"],
+                                        "type": "frontmost_application_if"
+                                    }
+                                ],
+                                "from": { "key_code": "print_screen" },
+                                "to": [
+                                    {
+                                        "key_code": "f12",
+                                        "modifiers": ["left_control", "left_shift"]
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "identifiers": [
+                                            { "product_id": 24801, "vendor_id": 6127 },
+                                            { "product_id": 24814, "vendor_id": 6127 }
+                                        ],
+                                        "type": "device_unless"
+                                    },
+                                    {
+                                        "bundle_identifiers": ["^com\\.microsoft\\.rdc\\.macos$"],
+                                        "type": "frontmost_application_if"
+                                    }
+                                ],
+                                "from": { "key_code": "japanese_kana" },
+                                "to": [
+                                    {
+                                        "key_code": "f12",
+                                        "modifiers": ["left_control", "left_shift"]
+                                    }
+                                ],
+                                "type": "basic"
+                            }
+                        ]
+                    },
+                    {
                         "_comment": "Mac の cmd + 矢印（行頭・行末、ファイルの先頭・末尾）と操作を揃える。ctrl + ←/→ は macOS の操作スペース切替に横取りされるため、Windows 側のキー変換に頼らずここで変換する。",
                         "description": "(windows app) ctrl + ←/→/↑/↓ => home/end/ctrl + home/ctrl + end",
                         "manipulators": [
@@ -523,11 +568,40 @@
                         ]
                     },
                     {
-                        "_comment": "prtscで範囲指定してスクリーンショット（shottrに設定済みのホットキー）を呼び出す。",
-                        "description": "(basic) printscreen => cmd + shift + 2",
+                        "_comment": "prtscで範囲指定してスクリーンショット（shottrに設定済みのホットキー）を呼び出す。Windows App では Windows 側のスクリーンショットアプリで撮るため、別のルールで変換する。PrtSc キーのない Mac のキーボードでは かな キーを PrtSc の代わりに使う。ThinkPad キーボードの 変換 キーは かな に変換済みのため、ThinkPad キーボードでは かな を対象にしない。",
+                        "description": "(basic) printscreen / かな（ThinkPad キーボード以外） => cmd + shift + 2（Windows App 以外）",
                         "manipulators": [
                             {
+                                "conditions": [
+                                    {
+                                        "bundle_identifiers": ["^com\\.microsoft\\.rdc\\.macos$"],
+                                        "type": "frontmost_application_unless"
+                                    }
+                                ],
                                 "from": { "key_code": "print_screen" },
+                                "to": [
+                                    {
+                                        "key_code": "2",
+                                        "modifiers": ["command", "shift"]
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "identifiers": [
+                                            { "product_id": 24801, "vendor_id": 6127 },
+                                            { "product_id": 24814, "vendor_id": 6127 }
+                                        ],
+                                        "type": "device_unless"
+                                    },
+                                    {
+                                        "bundle_identifiers": ["^com\\.microsoft\\.rdc\\.macos$"],
+                                        "type": "frontmost_application_unless"
+                                    }
+                                ],
+                                "from": { "key_code": "japanese_kana" },
                                 "to": [
                                     {
                                         "key_code": "2",
