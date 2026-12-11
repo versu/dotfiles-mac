@@ -16,33 +16,27 @@ curl -fsSL https://claude.ai/install.sh | bash
 # このスクリプトは .zshrc を読まないため、インストール直後でも claude を呼べるよう PATH を通す。
 export PATH="$HOME/.local/bin:$PATH"
 
-# Notion の private / work 両ワークスペースを同時に扱うため、ワークスペースごとに登録する。
-# 同じ URL のリモート MCP は重複登録できないため、mcp-remote 経由の stdio サーバーとして登録する。
-# 認証情報は MCP_REMOTE_CONFIG_DIR でワークスペースごとに保存先を分け、混ざらないようにしている。
-# トークンを含むため ~/.mcp-auth は dotfiles 管理外とする。
-NOTION_MCP_URL="https://mcp.notion.com/mcp"
+# Notion（private / work 両ワークスペース）などの外部サービスは Executor 側のアプリとして接続し、
+# Claude Code には Executor だけを登録する。サービスの認証情報は Executor 側で保持される。
+# Executor 側の設定（https://app.executor.sh）:
+#   - notion-private: https://mcp.notion.com/mcp をアカウント「Personal」（private ワークスペース）で接続
+#   - notion-work   : https://mcp.notion.com/mcp をアカウント「Work」（work ワークスペース）で接続
+EXECUTOR_SERVER_NAME="executor"
+EXECUTOR_MCP_URL="https://mcp.executor.sh/mcp"
 
-# 以前は単一ワークスペース用に notion という名前でリモート MCP を登録していたため、移行時に削除する。
-if claude mcp get notion >/dev/null 2>&1; then
-  echo "Removing legacy Notion MCP server..."
-  claude mcp remove --scope user notion
-fi
-
-for workspace in private work; do
-  server_name="notion-$workspace"
-  auth_dir="$HOME/.mcp-auth/$server_name"
-
-  if ! claude mcp get "$server_name" >/dev/null 2>&1; then
-    echo "Adding $server_name MCP server..."
-    claude mcp add --scope user "$server_name" \
-      -e MCP_REMOTE_CONFIG_DIR="$auth_dir" \
-      -- npx -y mcp-remote "$NOTION_MCP_URL"
-  fi
-
-  # 未認証の場合のみブラウザ認証を行う。
-  # setup.sh は mise activate されていない bash で走るため、mise exec 経由で npx を呼び出す。
-  if ! compgen -G "$auth_dir/*/*_tokens.json" >/dev/null; then
-    echo "Authenticating $server_name... Notion の許可画面では「${workspace}」ワークスペースを選択してください"
-    MCP_REMOTE_CONFIG_DIR="$auth_dir" mise exec node -- npx -y -p mcp-remote mcp-remote-client "$NOTION_MCP_URL"
+# 以前は Notion をワークスペースごとに直接登録していたため、移行時に削除する。
+# notion は単一ワークスペース時代、notion-private / notion-work は mcp-remote 経由で登録していた名前。
+for legacy_server_name in notion notion-private notion-work; do
+  if claude mcp get "$legacy_server_name" >/dev/null 2>&1; then
+    echo "Removing legacy $legacy_server_name MCP server..."
+    claude mcp remove --scope user "$legacy_server_name"
   fi
 done
+
+if ! claude mcp get "$EXECUTOR_SERVER_NAME" >/dev/null 2>&1; then
+  echo "Adding $EXECUTOR_SERVER_NAME MCP server..."
+  claude mcp add --transport http --scope user "$EXECUTOR_SERVER_NAME" "$EXECUTOR_MCP_URL"
+fi
+
+# Executor へのサインインは CLI から行えないため、手順を案内する。
+echo "Executor に未サインインの場合は、Claude Code で /mcp → executor → Authenticate を実行してください"
