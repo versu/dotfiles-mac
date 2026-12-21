@@ -13,3 +13,5 @@ gh = "latest"
 python = "latest"
 # ブラウザ本体: Chromium は scripts/setup-playwright.sh、Chrome は setup-brew.sh で導入する
 "npm:playwright" = "latest"
+# AI エージェントに渡す認証情報を Bitwarden Secrets Manager から実行時に注入するための CLI（bws）
+bitwarden-secrets-manager = "latest"
