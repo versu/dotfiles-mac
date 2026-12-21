@@ -228,6 +228,47 @@
                         ]
                     },
                     {
+                        "_comment": "Windows App では、Mac 側ではなく Windows 側の Typeless で音声入力するため。fn は Windows に届かず、押すと Mac 側の Typeless が起動するので、Windows 側の Typeless の起動キーに設定した右 alt（Mac の右 option）に変換する。f13 などの F13 以降のキーは、Windows App がキーではなく文字として送るため使えない。ThinkPad キーボードの右 ctrl は後ろのルールで fn に変換しているが、変換後のキーは他のルールにかからないため、このルールで直接右 option に変換する。後ろのルールより先に判定させるため、この位置に置く。",
+                        "description": "(windows app) fn / 右 ctrl（ThinkPad キーボード） => 右 option（Windows 側の Typeless の起動キー）",
+                        "manipulators": [
+                            {
+                                "conditions": [
+                                    {
+                                        "bundle_identifiers": ["^com\\.microsoft\\.rdc\\.macos$"],
+                                        "type": "frontmost_application_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "fn",
+                                    "modifiers": { "optional": ["any"] }
+                                },
+                                "to": [{ "key_code": "right_option" }],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "identifiers": [
+                                            { "product_id": 24801, "vendor_id": 6127 },
+                                            { "product_id": 24814, "vendor_id": 6127 }
+                                        ],
+                                        "type": "device_if"
+                                    },
+                                    {
+                                        "bundle_identifiers": ["^com\\.microsoft\\.rdc\\.macos$"],
+                                        "type": "frontmost_application_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "right_control",
+                                    "modifiers": { "optional": ["any"] }
+                                },
+                                "to": [{ "key_code": "right_option" }],
+                                "type": "basic"
+                            }
+                        ]
+                    },
+                    {
                         "_comment": "Typeless の音声入力など、Mac の fn キーを使うため。このキーボードの fn キーはキーボード内部で処理され Mac に信号を送らないので、Mac キーボードの fn に近い右 ctrl を fn に変換する。simple_modifications には _comment を書けないため、ここで変換する。",
                         "description": "(trackpoint keyboard) right_control => fn",
                         "manipulators": [
@@ -770,7 +811,7 @@
                     "simple_modifications": [
                         {
                             "from": { "key_code": "japanese_pc_nfer" },
-                            "to": [{ "key_code": "right_option" }]
+                            "to": [{ "key_code": "left_option" }]
                         }
                     ]
                 },
